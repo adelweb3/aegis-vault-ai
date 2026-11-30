@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: #09090b;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply min-h-screen bg-bg font-sans text-fg;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* Subtle technical grid, faded toward the edges. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(250, 250, 250, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(250, 250, 250, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 40%, transparent 100%);
+  }
+
+  ::selection {
+    background: rgba(16, 185, 129, 0.28);
+    color: #fafafa;
+  }
+
+  .font-mono {
+    font-variant-ligatures: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------------------------------------------- Wallet adapter modal theme */
+
+.wallet-adapter-modal-wrapper {
+  background: #111113 !important;
+  border: 1px solid #222226;
+  border-radius: 14px !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7) !important;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif !important;
+}
+
+.wallet-adapter-modal-overlay {
+  background: rgba(9, 9, 11, 0.72) !important;
+  backdrop-filter: blur(6px);
+}
+
+.wallet-adapter-modal-title {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #fafafa !important;
+  letter-spacing: -0.01em;
+}
+
+.wallet-adapter-modal-button-close {
+  background: #16161a !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button {
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  border-radius: 10px !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
+  background-color: #16161a !important;
+}
+
+.wallet-adapter-modal-list-more {
+  font-family: inherit !important;
+  color: #a1a1aa !important;
+}
+
+.wallet-adapter-button-end-icon,
+.wallet-adapter-button-start-icon {
+  border-radius: 6px;
+}
+
+.wallet-adapter-modal-list li:not(:first-of-type) {
+  margin-top: 2px;
+}
+
+.wallet-adapter-modal-middle-button {
+  background-color: #10b981 !important;
+  color: #03130d !important;
+  font-family: inherit !important;
+}
+
+/* ------------------------------------------------- Spotlight bento cards */
+
+.spotlight-card {
+  background: #222226;
+  isolation: isolate;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    280px circle at var(--spot-x, -999px) var(--spot-y, -999px),
+    rgba(16, 185, 129, 0.6),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+.spotlight-card > div {
+  z-index: 1;
+}
+
+.spotlight-card > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--spot-x, -999px) var(--spot-y, -999px),
+    rgba(16, 185, 129, 0.06),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:hover > div::before {
+  opacity: 1;
+}
