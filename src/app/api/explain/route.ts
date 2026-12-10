@@ -38,11 +38,35 @@ Rules: answer in English, plain text, at most 120 words, no markdown headings. G
 const MAX_BODY_CHARS = 8_000;
 const MAX_QUESTION_CHARS = 500;
 const WINDOW_MS = 60_000;
-const MAX_REQUESTS_PER_WINDOW = 20;
+const MAX_REQUESTS_PER_WINDOW = 10;
+// Instance-wide ceiling: bounds LLM spend even when requests come from many IPs.
+// This in-memory limiter is a second line of defence; the primary limit is the Vercel Firewall rule on /api/explain.
+const MAX_GLOBAL_REQUESTS_PER_WINDOW = 60;
+const MAX_TRACKED_IPS = 5_000;
 const hits = new Map<string, { count: number; resetAt: number }>();
+let globalWindow = { count: 0, resetAt: 0 };
+
+function isSameOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
 
 function rateLimited(ip: string): boolean {
   const now = Date.now();
+  if (globalWindow.resetAt < now) globalWindow = { count: 0, resetAt: now + WINDOW_MS };
+  globalWindow.count += 1;
+  if (globalWindow.count > MAX_GLOBAL_REQUESTS_PER_WINDOW) return true;
+
+  if (hits.size > MAX_TRACKED_IPS) {
+    for (const [key, value] of hits) if (value.resetAt < now) hits.delete(key);
+    if (hits.size > MAX_TRACKED_IPS) hits.clear();
+  }
   const entry = hits.get(ip);
   if (!entry || entry.resetAt < now) {
     hits.set(ip, { count: 1, resetAt: now + WINDOW_MS });
@@ -109,6 +133,11 @@ export async function POST(request: NextRequest) {
   const provider = resolveProvider();
   if (!provider) {
     return NextResponse.json({ enabled: false, text: null, source: "local" }, { status: 200 });
+  }
+
+  // Only accept calls made from this site's own pages (blocks other websites from using the endpoint).
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   }
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
